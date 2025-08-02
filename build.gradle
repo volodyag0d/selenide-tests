@@ -1,0 +1,65 @@
+plugins {
+    id 'java'
+    id("io.freefair.lombok") version "8.14"
+    id("io.qameta.allure") version "2.12.0"
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.8.1'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.19.0'
+    testImplementation 'commons-io:commons-io:2.15.1'  // Актуальная версия
+    testImplementation 'org.testng:testng:6.14.3'
+    testImplementation 'io.rest-assured:rest-assured:4.4.0'
+    testImplementation 'io.qameta.allure:allure-rest-assured:2.12.1'
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.11.0'
+    testImplementation 'io.github.bonigarcia:webdrivermanager:3.8.1'
+    testImplementation 'com.codeborne:selenide:6.19.1'
+    testImplementation 'org.assertj:assertj-core:3.23.1'
+}
+
+tasks.register("testNGRun", Test.class){
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+    String suiteName =  System.getProperty("suite")
+    if(suiteName!=null){
+        useTestNG{
+            suites suiteName
+        }
+    } else {
+        useTestNG()
+    }
+
+
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+}
+
+tasks.register("myTags", Test.class) {
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+    String fullTags =  System.getProperty("customTags")
+    if (fullTags != null) {
+        String[] tags = fullTags.split(",")
+        useJUnitPlatform {
+            for (String tag: tags){
+                includeTags.add(tag)
+            }
+        }
+    }
+}
